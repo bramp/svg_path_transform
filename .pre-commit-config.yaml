@@ -1,31 +1,34 @@
+# Run with `prek run --all-files` (recommended) or `pre-commit run --all-files`
 repos:
--   repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.5.0
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
     hooks:
-    -   id: check-yaml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
         args: [--allow-multiple-documents]
-    -   id: end-of-file-fixer
-    -   id: trailing-whitespace
--   repo: local
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: local
     hooks:
-    -   id: dart-format
+      - id: dart-format
         name: Dart Format
-        entry: make format
+        entry: dart format
         language: system
         types: [dart]
-        pass_filenames: false
 
-    -   id: dart-analyze
+      - id: dart-analyze
         name: Dart Analyze
         entry: make analyze
         language: system
         types: [dart]
         pass_filenames: false
 
-    -   id: dart-test
+      - id: dart-test
         name: Dart Test
         entry: make test
         language: system
         types: [dart]
         pass_filenames: false
-        always_run: false

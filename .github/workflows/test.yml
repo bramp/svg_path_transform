@@ -1,38 +1,33 @@
-# .github/workflows/test.yml
 name: Test
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
   workflow_call:
 
-jobs:
-  unit_tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Cache default Dart artifacts
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.pub-cache/
-          key: ${{ runner.os }}-dart-${{ hashFiles('**/pubspec.lock') }}
+permissions:
+  contents: read
 
-      - name: Setup Dart
-        uses: dart-lang/setup-dart@v1
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
-          sdk: 'stable'
+          sdk: stable
 
       - name: Install dependencies
-        run: dart pub get
+        run: make install
 
-      - name: Format
-        run: make format
-
-      - name: Analyze
-        run: make analyze
-
-      - name: Run tests
-        run: make test-app-ci
+      - name: Run formatting, analysis, and tests
+        run: make test-ci
